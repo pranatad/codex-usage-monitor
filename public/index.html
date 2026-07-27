@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b0d0c">
+    <meta name="description" content="Monitor lokal dan read-only untuk usage Codex CLI">
+    <title>Codex Usage Monitor</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <div class="ambient ambient-one" aria-hidden="true"></div>
+    <div class="ambient ambient-two" aria-hidden="true"></div>
+
+    <main class="shell">
+      <header class="masthead">
+        <div class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <div>
+            <p class="eyebrow">LOCAL OBSERVABILITY / CODEX</p>
+            <h1>Usage Monitor</h1>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <div class="live-state" id="liveState" role="status" aria-live="polite">
+            <span class="live-dot"></span>
+            <span>SYNCING</span>
+          </div>
+          <button class="refresh-button" id="refreshButton" type="button" aria-label="Segarkan data sekarang">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8.1 8.1 0 1 0 .2 3M20 4v7h-7"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <section class="control-strip" aria-label="Rentang waktu">
+        <div class="range-picker" role="group" aria-label="Pilih rentang waktu">
+          <button type="button" data-range="today" aria-pressed="true">Today</button>
+          <button type="button" data-range="24h" aria-pressed="false">24h</button>
+          <button type="button" data-range="7d" aria-pressed="false">7d</button>
+          <button type="button" data-range="30d" aria-pressed="false">30d</button>
+          <button type="button" data-range="all" aria-pressed="false">All</button>
+        </div>
+        <p class="scan-meta" id="scanMeta">Membaca indeks sesi lokal…</p>
+      </section>
+
+      <section class="metric-grid" aria-label="Ringkasan usage">
+        <article class="metric metric-neutral">
+          <div class="metric-index">01</div>
+          <p>Model requests</p>
+          <strong id="requestMetric">—</strong>
+          <span id="sessionMetric">— sesi</span>
+        </article>
+        <article class="metric metric-coral">
+          <div class="metric-index">02</div>
+          <p>Input tokens</p>
+          <strong id="inputMetric">—</strong>
+          <span id="uncachedMetric">— uncached</span>
+        </article>
+        <article class="metric metric-blue">
+          <div class="metric-index">03</div>
+          <p>Cached input</p>
+          <strong id="cachedMetric">—</strong>
+          <span id="cacheRateMetric">— cache rate</span>
+        </article>
+        <article class="metric metric-green">
+          <div class="metric-index">04</div>
+          <p>Output tokens</p>
+          <strong id="outputMetric">—</strong>
+          <span id="reasoningMetric">— reasoning</span>
+        </article>
+        <article class="metric metric-yellow">
+          <div class="metric-index">05</div>
+          <p>API-equivalent</p>
+          <strong id="costMetric">—</strong>
+          <span>estimasi, bukan tagihan</span>
+        </article>
+      </section>
+
+      <section class="overview-grid">
+        <article class="panel chart-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="section-kicker">TRAFFIC PROFILE</p>
+              <h2>Token flow</h2>
+            </div>
+            <div class="chart-switch" role="group" aria-label="Metrik grafik">
+              <button type="button" data-chart="tokens" aria-pressed="true">Tokens</button>
+              <button type="button" data-chart="cost" aria-pressed="false">Cost</button>
+            </div>
+          </div>
+          <div class="chart-legend" id="chartLegend">
+            <span><i class="legend-uncached"></i>Uncached</span>
+            <span><i class="legend-cached"></i>Cached</span>
+            <span><i class="legend-output"></i>Output</span>
+          </div>
+          <div class="chart-wrap" id="chartWrap" aria-label="Grafik usage berdasarkan waktu">
+            <div class="empty-chart">Menyiapkan grafik…</div>
+          </div>
+        </article>
+
+        <aside class="panel limit-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="section-kicker">PLAN WINDOW</p>
+              <h2>Codex limit</h2>
+            </div>
+            <span class="plan-chip" id="planChip">—</span>
+          </div>
+          <div class="limit-orbit" id="limitOrbit">
+            <div class="limit-core">
+              <strong id="limitValue">—</strong>
+              <span>USED</span>
+            </div>
+          </div>
+          <div class="limit-details">
+            <div><span>Window</span><strong id="limitWindow">—</strong></div>
+            <div><span>Resets</span><strong id="limitReset">—</strong></div>
+          </div>
+          <p class="limit-note">Limit berasal dari event resmi sesi Codex terakhir, bukan estimasi dashboard.</p>
+        </aside>
+      </section>
+
+      <section class="data-grid">
+        <article class="panel model-panel">
+          <div class="panel-heading compact-heading">
+            <div>
+              <p class="section-kicker">MODEL MIX</p>
+              <h2>Consumption by model</h2>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr><th>Model</th><th>Requests</th><th>Input</th><th>Output</th><th>Est.</th></tr>
+              </thead>
+              <tbody id="modelRows"><tr><td colspan="5" class="table-empty">Memuat data model…</td></tr></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="panel recent-panel">
+          <div class="panel-heading compact-heading">
+            <div>
+              <p class="section-kicker">LIVE TAIL</p>
+              <h2>Recent requests</h2>
+            </div>
+            <span class="read-only-badge">READ ONLY</span>
+          </div>
+          <div class="table-scroll recent-scroll">
+            <table>
+              <thead>
+                <tr><th>Model / Project</th><th>In · Cache · Out</th><th>When</th></tr>
+              </thead>
+              <tbody id="recentRows"><tr><td colspan="3" class="table-empty">Menunggu request Codex…</td></tr></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <footer class="footer">
+        <div class="privacy-lock" aria-hidden="true">⌁</div>
+        <p><strong>Local by design.</strong> Dashboard hanya membaca metadata sesi dan penghitung token. Isi prompt, respons, serta credential tidak pernah dikirim ke browser.</p>
+        <p class="footer-time" id="footerTime">—</p>
+      </footer>
+    </main>
+
+    <div class="toast" id="toast" role="alert" aria-live="assertive"></div>
+    <script src="/app.js" defer></script>
+  </body>
+</html>

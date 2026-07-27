@@ -1,0 +1,22 @@
+{
+  "name": "codex-usage-monitor",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Read-only local usage dashboard for Codex CLI sessions",
+  "license": "MIT",
+  "keywords": [
+    "codex",
+    "openai",
+    "usage",
+    "tokens",
+    "observability"
+  ],
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test",
+    "check": "node --check server.mjs && node --check launcher.mjs && node --check lib/usage-store.mjs && node --check public/app.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
